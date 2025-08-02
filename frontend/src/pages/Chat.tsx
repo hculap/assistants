@@ -126,23 +126,43 @@ export default function Chat() {
     if (!newMessage.trim() && attachments.length === 0) return
     if (!assistant) return
 
+    const optimisticMessage: Message = {
+      id: Date.now(),
+      chat_id: chat?.id || 0,
+      role: 'user',
+      content: newMessage,
+      created_at: new Date().toISOString(),
+      status: 'pending',
+      attachments: attachments.map(file => ({
+        id: Date.now(),
+        message_id: 0,
+        filename: file.name,
+        mime_type: file.type,
+        file_size: file.size,
+        created_at: new Date().toISOString(),
+      })),
+    }
+    setMessages(prev => [...prev, optimisticMessage])
+    setNewMessage('')
+    setAttachments([])
+
     try {
       setIsSending(true)
 
       const response = await messageApi.sendMessage({
         chatId: chat?.id,
         assistantId: assistant.id,
-        content: newMessage,
+        content: optimisticMessage.content, // Use content from optimistic message
         attachments: attachments.length > 0 ? attachments : undefined,
       })
 
       // Update chat and messages
       setChat(response.chat)
-      setMessages(prev => [...prev, response.message])
-      
-      // Clear form
-      setNewMessage('')
-      setAttachments([])
+      setMessages(prev =>
+        prev.map(msg =>
+          msg.id === optimisticMessage.id ? response.message : msg
+        )
+      )
       
       // Reset textarea height
       if (textareaRef.current) {
@@ -157,6 +177,13 @@ export default function Chat() {
       }
 
     } catch (error) {
+      setMessages(prev =>
+        prev.map(msg =>
+          msg.id === optimisticMessage.id
+            ? { ...optimisticMessage, status: 'error' }
+            : msg
+        )
+      )
       toast({
         title: 'Error',
         description: handleApiError(error),
