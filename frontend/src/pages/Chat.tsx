@@ -58,16 +58,24 @@ export default function Chat() {
       try {
         const response = await messageApi.getMessages(chat.id)
         
-        // Replace all messages with server messages, but keep optimistic messages (negative IDs)
+        // Only add new assistant messages, don't touch existing messages
         setMessages(prev => {
-          const optimisticMessages = prev.filter(msg => msg.id < 0) // Keep optimistic messages
           const serverMessages = response.messages || []
           
-          // Combine optimistic and server messages, avoiding duplicates
-          const existingServerIds = new Set(serverMessages.map(msg => msg.id))
-          const combined = [...optimisticMessages, ...serverMessages]
+          // Only get assistant messages from server
+          const assistantMessages = serverMessages.filter(msg => msg.role === 'assistant')
           
-          return combined
+          // Get existing message IDs (both optimistic and real) to avoid duplicates
+          const existingIds = new Set(prev.map(msg => msg.id))
+          const newAssistantMessages = assistantMessages.filter(msg => !existingIds.has(msg.id))
+          
+          // Only add new assistant messages if there are any
+          if (newAssistantMessages.length > 0) {
+            return [...prev, ...newAssistantMessages]
+          }
+          
+          // Return unchanged if no new messages
+          return prev
         })
       } catch (error) {
         console.error('Polling error:', error)

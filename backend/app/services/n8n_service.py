@@ -73,7 +73,7 @@ class N8nService:
                 webhook_url,
                 json=payload,
                 headers={'Content-Type': 'application/json'},
-                timeout=10  # Reduced timeout to prevent hanging
+                timeout=60  # Increased timeout for complex workflows
             )
             
             if response.status_code == 200:
