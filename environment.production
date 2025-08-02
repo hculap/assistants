@@ -1,0 +1,121 @@
+# =============================================================================
+# Home Chat Assistants - Production Configuration for Home Assistant
+# =============================================================================
+# Copy this to .env and update the values for your Home Assistant deployment
+
+# =============================================================================
+# DATABASE CONFIGURATION
+# =============================================================================
+# PostgreSQL database connection string
+DB_DSN=postgresql://assistants_user:CHANGE_DB_PASSWORD_HERE@postgres:5432/assistants_db
+
+# PostgreSQL Docker container settings
+POSTGRES_DB=assistants_db
+POSTGRES_USER=assistants_user
+POSTGRES_PASSWORD=CHANGE_DB_PASSWORD_HERE
+
+# =============================================================================
+# N8N INTEGRATION
+# =============================================================================
+# Base URL for your n8n instance (internal Docker communication)
+N8N_WEBHOOK_BASE=http://n8n:5678
+
+# n8n Database Configuration
+N8N_POSTGRES_DB=n8n_db
+N8N_POSTGRES_USER=n8n_user
+N8N_POSTGRES_PASSWORD=CHANGE_N8N_DB_PASSWORD_HERE
+
+# n8n Encryption Key - GENERATE A NEW ONE!
+# Generate with: openssl rand -base64 32
+N8N_ENCRYPTION_KEY=CHANGE_THIS_N8N_ENCRYPTION_KEY
+
+# =============================================================================
+# NOCODB CONFIGURATION
+# =============================================================================
+# NocoDB JWT Secret - GENERATE A NEW ONE!
+# Generate with: openssl rand -base64 32
+NOCODB_JWT_SECRET=CHANGE_THIS_NOCODB_JWT_SECRET
+
+# =============================================================================
+# FLASK APPLICATION
+# =============================================================================
+# Flask application settings for production
+FLASK_APP=app
+FLASK_ENV=production
+
+# Secret key for Flask - GENERATE A NEW ONE!
+# Generate with: python3 -c "import secrets; print(secrets.token_hex(32))"
+SECRET_KEY=CHANGE_THIS_FLASK_SECRET_KEY
+
+# Application host and port
+HOST=0.0.0.0
+PORT=5000
+
+# =============================================================================
+# FILE STORAGE
+# =============================================================================
+# Directories for file uploads and temporary files
+STORAGE_DIRS=/app/uploads,/app/temp/audio
+
+# =============================================================================
+# POLLING CONFIGURATION
+# =============================================================================
+# Interval in seconds for polling n8n for responses
+POLL_INTERVAL=2
+
+# =============================================================================
+# HOME ASSISTANT DEPLOYMENT SETTINGS
+# =============================================================================
+# Your Home Assistant hostname or IP
+APP_DOMAIN=homeassistant.local
+
+# Main application port (accessed via nginx)
+MAIN_APP_PORT=9000
+
+# n8n Web Interface port
+N8N_WEB_PORT=5678
+
+# NocoDB Web Interface port
+NOCODB_WEB_PORT=8080
+
+# =============================================================================
+# PRODUCTION SECURITY SETTINGS
+# =============================================================================
+# Enhanced security for production
+SECURE_COOKIES=false
+FORCE_HTTPS=false
+
+# =============================================================================
+# LOGGING CONFIGURATION
+# =============================================================================
+# Production logging settings
+LOG_LEVEL=WARNING
+DEBUG=false
+
+# =============================================================================
+# WHISPER/AI CONFIGURATION
+# =============================================================================
+# Whisper model for audio transcription
+# Options: tiny, base, small, medium, large
+# Note: Use 'base' or 'small' on Raspberry Pi for better performance
+WHISPER_MODEL=base
+
+# =============================================================================
+# CORS CONFIGURATION
+# =============================================================================
+# Allowed origins for CORS
+CORS_ORIGINS=http://homeassistant.local:9000
+
+# =============================================================================
+# DOCKER IMAGES
+# =============================================================================
+# Pre-built Docker images (change to your registry)
+API_IMAGE=ghcr.io/yourusername/home-chat-assistants-api:latest
+WEB_IMAGE=ghcr.io/yourusername/home-chat-assistants-web:latest
+
+# =============================================================================
+# MONITORING
+# =============================================================================
+# Health check endpoints
+HEALTH_CHECK_ENABLED=true
+METRICS_ENABLED=false
