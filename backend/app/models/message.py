@@ -33,7 +33,7 @@ class Message(db.Model):
             'chat_id': self.chat_id,
             'role': self.role,
             'content': self.content,
-            'created_at': self.created_at.isoformat(),
+            'created_at': self.created_at.strftime('%Y-%m-%dT%H:%M:%S.%fZ'),
             'status': self.status
         }
         

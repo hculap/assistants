@@ -26,9 +26,9 @@ class Chat(db.Model):
             'id': self.id,
             'assistant_id': self.assistant_id,
             'title': self.title,
-            'created_at': self.created_at.isoformat(),
+            'created_at': self.created_at.strftime('%Y-%m-%dT%H:%M:%S.%fZ'),
             'message_count': len(self.messages),
-            'last_message_at': self.messages[-1].created_at.isoformat() if self.messages else None
+            'last_message_at': self.messages[-1].created_at.strftime('%Y-%m-%dT%H:%M:%S.%fZ') if self.messages else None
         }
         
         if include_messages:

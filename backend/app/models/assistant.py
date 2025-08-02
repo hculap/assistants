@@ -31,7 +31,7 @@ class Assistant(db.Model):
             'icon': self.icon,
             'color': self.color,
             'workflow_id': self.workflow_id,
-            'created_at': self.created_at.isoformat(),
+            'created_at': self.created_at.strftime('%Y-%m-%dT%H:%M:%S.%fZ'),
             'chat_count': len(self.chats)
         }
     
