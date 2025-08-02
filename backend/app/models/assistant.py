@@ -16,7 +16,7 @@ class Assistant(db.Model):
     description = db.Column(db.Text)
     icon = db.Column(db.String(50))  # Icon identifier from catalog
     color = db.Column(db.String(7))  # Hex color code
-    workflow_id = db.Column(db.String(100), nullable=False)  # n8n workflow ID
+    webhook_url = db.Column(db.String(500), nullable=False)  # Webhook URL for processing messages
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
@@ -30,7 +30,7 @@ class Assistant(db.Model):
             'description': self.description,
             'icon': self.icon,
             'color': self.color,
-            'workflow_id': self.workflow_id,
+            'webhook_url': self.webhook_url,
             'created_at': self.created_at.strftime('%Y-%m-%dT%H:%M:%S.%fZ'),
             'chat_count': len(self.chats)
         }

@@ -22,7 +22,7 @@ export default function AddAssistantDialog({ open, onOpenChange, onSubmit }: Add
     description: '',
     icon: '🤖',
     color: '#3B82F6',
-    workflow_id: '',
+    webhook_url: '',
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -33,7 +33,7 @@ export default function AddAssistantDialog({ open, onOpenChange, onSubmit }: Add
     // Validate form
     const newErrors: Record<string, string> = {}
     if (!formData.name.trim()) newErrors.name = 'Name is required'
-    if (!formData.workflow_id.trim()) newErrors.workflow_id = 'Workflow ID is required'
+    if (!formData.webhook_url.trim()) newErrors.webhook_url = 'Webhook URL is required'
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
@@ -48,7 +48,7 @@ export default function AddAssistantDialog({ open, onOpenChange, onSubmit }: Add
       description: '',
       icon: '🤖',
       color: '#3B82F6',
-      workflow_id: '',
+      webhook_url: '',
     })
     setErrors({})
   }
@@ -109,18 +109,18 @@ export default function AddAssistantDialog({ open, onOpenChange, onSubmit }: Add
             label="Color"
           />
 
-          {/* Workflow ID */}
+          {/* Webhook URL */}
           <div>
-            <Label htmlFor="workflow_id">n8n Workflow ID *</Label>
+            <Label htmlFor="webhook_url">Webhook URL *</Label>
             <Input
-              id="workflow_id"
-              value={formData.workflow_id}
-              onChange={(e) => handleInputChange('workflow_id', e.target.value)}
-              placeholder="Enter n8n workflow ID"
-              className={errors.workflow_id ? 'border-destructive' : ''}
+              id="webhook_url"
+              value={formData.webhook_url}
+              onChange={(e) => handleInputChange('webhook_url', e.target.value)}
+              placeholder="Enter webhook URL (e.g., http://localhost:5678/webhook/your-id)"
+              className={errors.webhook_url ? 'border-destructive' : ''}
             />
-            {errors.workflow_id && (
-              <p className="text-sm text-destructive mt-1">{errors.workflow_id}</p>
+            {errors.webhook_url && (
+              <p className="text-sm text-destructive mt-1">{errors.webhook_url}</p>
             )}
           </div>
 

@@ -62,13 +62,11 @@ class N8nService:
                 'timestamp': message.created_at.isoformat()
             }
             
-            # Send to n8n webhook
-            webhook_path = self._get_webhook_path()
-            webhook_url = f"{self._get_base_url()}/{webhook_path}/{assistant.workflow_id}"
+            # Use the webhook URL directly from the assistant
+            webhook_url = assistant.webhook_url
             
             logger.info(f"Environment: {self.app.config.get('FLASK_ENV', 'unknown')}")
-            logger.info(f"Using webhook path: {webhook_path}")
-            logger.info(f"Sending message to n8n: {webhook_url}")
+            logger.info(f"Sending message to webhook: {webhook_url}")
             logger.info(f"Payload: {payload}")
             
             response = requests.post(
@@ -96,15 +94,18 @@ class N8nService:
                     # No response data, just log success
                     logger.info(f"Message sent to n8n successfully: {response_data}")
                     # Don't start polling if no response data
+            elif response.status_code == 404:
+                logger.error(f"Webhook not found: {webhook_url}")
+                self._save_error_response(chat.id, "Assistant webhook not found. Please check webhook URL configuration.")
             else:
-                logger.error(f"n8n webhook failed: {response.status_code} - {response.text}")
-                self._save_error_response(chat.id, "Failed to process message")
+                logger.error(f"Webhook failed: {response.status_code} - {response.text}")
+                self._save_error_response(chat.id, f"Failed to process message (HTTP {response.status_code})")
                 
         except requests.exceptions.RequestException as e:
-            logger.error(f"n8n request failed: {e}")
+            logger.error(f"Webhook request failed: {e}")
             self._save_error_response(chat.id, "Connection to assistant failed")
         except Exception as e:
-            logger.error(f"n8n integration error: {e}")
+            logger.error(f"Webhook integration error: {e}")
             self._save_error_response(chat.id, "Assistant processing error")
     
     def _poll_for_response(self, chat_id: int, execution_id: Optional[str]):

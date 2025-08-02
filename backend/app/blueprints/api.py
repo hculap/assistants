@@ -42,7 +42,7 @@ def create_assistant():
         data = request.get_json()
         
         # Validate required fields
-        required_fields = ['name', 'workflow_id']
+        required_fields = ['name', 'webhook_url']
         for field in required_fields:
             if not data.get(field):
                 return jsonify({'error': f'Missing required field: {field}'}), 400
@@ -58,7 +58,7 @@ def create_assistant():
             description=data.get('description', ''),
             icon=data.get('icon'),
             color=data.get('color'),
-            workflow_id=data['workflow_id']
+            webhook_url=data['webhook_url']
         )
         
         db.session.add(assistant)
@@ -79,7 +79,7 @@ def update_assistant(assistant_id):
         data = request.get_json()
         
         # Validate required fields
-        required_fields = ['name', 'workflow_id']
+        required_fields = ['name', 'webhook_url']
         for field in required_fields:
             if not data.get(field):
                 return jsonify({'error': f'Missing required field: {field}'}), 400
@@ -94,7 +94,7 @@ def update_assistant(assistant_id):
         assistant.description = data.get('description', '')
         assistant.icon = data.get('icon')
         assistant.color = data.get('color')
-        assistant.workflow_id = data['workflow_id']
+        assistant.webhook_url = data['webhook_url']
         
         db.session.commit()
         

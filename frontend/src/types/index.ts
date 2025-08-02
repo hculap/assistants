@@ -4,7 +4,7 @@ export interface Assistant {
   description: string
   icon: string
   color: string
-  workflow_id: string
+  webhook_url: string
   created_at: string
   chat_count: number
 }
@@ -43,7 +43,7 @@ export interface CreateAssistantData {
   description: string
   icon: string
   color: string
-  workflow_id: string
+  webhook_url: string
 }
 
 export interface SendMessageData {
