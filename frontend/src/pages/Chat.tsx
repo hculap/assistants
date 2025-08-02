@@ -8,6 +8,8 @@ import { assistantApi, messageApi, handleApiError } from '@/services/api'
 import { useToast } from '@/hooks/use-toast'
 import { formatDate, generateAvatarColor } from '@/lib/utils'
 import ChatSidebar from '@/components/ChatSidebar'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import type { Assistant, Chat as ChatType, Message } from '@/types'
 
 export default function Chat() {
@@ -352,8 +354,10 @@ export default function Chat() {
                   : 'bg-muted'
               }`}>
                 <div className="p-3">
-                  <div className="text-sm whitespace-pre-wrap break-words">
-                    {message.content}
+                  <div className="prose prose-sm dark:prose-invert max-w-none break-words">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {message.content}
+                    </ReactMarkdown>
                   </div>
                   
                   {message.attachments && message.attachments.length > 0 && (
