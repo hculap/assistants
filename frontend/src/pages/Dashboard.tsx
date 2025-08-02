@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Bot, MessageSquare } from 'lucide-react'
+import { Plus, Bot, MessageSquare, Edit2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { assistantApi, handleApiError } from '@/services/api'
@@ -8,11 +8,18 @@ import { useToast } from '@/hooks/use-toast'
 import { generateAvatarColor } from '@/lib/utils'
 import type { Assistant } from '@/types'
 import AddAssistantDialog from '@/components/AddAssistantDialog'
+import EditAssistantDialog from '@/components/EditAssistantDialog'
+import DeleteConfirmationDialog from '@/components/DeleteConfirmationDialog'
 
 export default function Dashboard() {
   const [assistants, setAssistants] = useState<Assistant[]>([])
   const [loading, setLoading] = useState(true)
   const [showAddDialog, setShowAddDialog] = useState(false)
+  const [showEditDialog, setShowEditDialog] = useState(false)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [selectedAssistant, setSelectedAssistant] = useState<Assistant | null>(null)
+  const [deletingAssistant, setDeletingAssistant] = useState<Assistant | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const navigate = useNavigate()
   const { toast } = useToast()
 
@@ -58,6 +65,53 @@ export default function Dashboard() {
     }
   }
 
+  const handleEditAssistant = async (id: number, data: any) => {
+    try {
+      await assistantApi.update(id, data)
+      setShowEditDialog(false)
+      setSelectedAssistant(null)
+      toast({
+        title: 'Success',
+        description: 'Assistant updated successfully',
+      })
+      loadAssistants() // Refresh the list
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: handleApiError(error),
+        variant: 'destructive',
+      })
+    }
+  }
+
+  const handleDeleteAssistant = async (id: number) => {
+    try {
+      setIsDeleting(true)
+      await assistantApi.delete(id)
+      setShowDeleteDialog(false)
+      setDeletingAssistant(null)
+      toast({
+        title: 'Success',
+        description: 'Assistant deleted successfully',
+      })
+      loadAssistants() // Refresh the list
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: handleApiError(error),
+        variant: 'destructive',
+      })
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  const handleEditClick = (assistant: Assistant, event: React.MouseEvent) => {
+    event.stopPropagation() // Prevent card click
+    setSelectedAssistant(assistant)
+    setShowEditDialog(true)
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -83,7 +137,7 @@ export default function Dashboard() {
             {assistants.map((assistant) => (
               <Card
                 key={assistant.id}
-                className="cursor-pointer transition-all hover:shadow-lg hover:scale-105 active:scale-95"
+                className="cursor-pointer transition-all hover:shadow-lg hover:scale-105 active:scale-95 group"
                 onClick={() => handleAssistantClick(assistant)}
               >
                 <CardHeader className="pb-3">
@@ -102,6 +156,28 @@ export default function Dashboard() {
                       <CardTitle className="text-responsive-lg truncate">
                         {assistant.name}
                       </CardTitle>
+                    </div>
+                    <div className="flex space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={(e) => handleEditClick(assistant, e)}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={(e) => {
+                          e.stopPropagation(); // Prevent card click
+                          setDeletingAssistant(assistant);
+                          setShowDeleteDialog(true);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-red-500 hover:text-red-600"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
                   </div>
                 </CardHeader>
@@ -144,6 +220,28 @@ export default function Dashboard() {
           open={showAddDialog}
           onOpenChange={setShowAddDialog}
           onSubmit={handleAddAssistant}
+        />
+
+        {/* Edit Assistant Dialog */}
+        <EditAssistantDialog
+          open={showEditDialog}
+          onOpenChange={setShowEditDialog}
+          onSubmit={handleEditAssistant}
+          assistant={selectedAssistant}
+        />
+
+        {/* Delete Confirmation Dialog */}
+        <DeleteConfirmationDialog
+          open={showDeleteDialog}
+          onOpenChange={setShowDeleteDialog}
+          onConfirm={() => {
+            if (deletingAssistant) {
+              handleDeleteAssistant(deletingAssistant.id);
+            }
+          }}
+          title="Delete Assistant"
+          description={`Are you sure you want to delete "${deletingAssistant?.name}"? This action cannot be undone and will also delete all associated chats and messages.`}
+          isLoading={isDeleting}
         />
       </div>
     </div>

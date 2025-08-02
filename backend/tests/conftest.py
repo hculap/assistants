@@ -60,8 +60,10 @@ def sample_assistant(app):
 def sample_chat(app, sample_assistant):
     """Create sample chat for testing."""
     with app.app_context():
+        # Ensure the assistant is bound to the current session
+        assistant = db.session.merge(sample_assistant)
         chat = Chat(
-            assistant_id=sample_assistant.id,
+            assistant_id=assistant.id,
             title='Test Chat'
         )
         db.session.add(chat)

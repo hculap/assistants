@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { MessageSquare, Plus, Search, Menu } from 'lucide-react'
+import { MessageSquare, Plus, Search, Menu, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { chatApi, handleApiError } from '@/services/api'
@@ -60,6 +60,37 @@ export default function ChatSidebar({ assistantId, assistantName, isOpen, onClos
   const handleNewChat = () => {
     navigate(`/chat/${assistantId}`)
     onClose()
+  }
+
+  const handleDeleteChat = async (chat: Chat, event: React.MouseEvent) => {
+    event.stopPropagation() // Prevent chat selection
+    
+    if (!confirm(`Are you sure you want to delete "${chat.title || 'this chat'}"? This action cannot be undone.`)) {
+      return
+    }
+
+    try {
+      await chatApi.delete(chat.id)
+      
+      // Remove the chat from the local state
+      setChats(prev => prev.filter(c => c.id !== chat.id))
+      
+      // If we're currently viewing this chat, navigate to the assistant page
+      if (chatId === chat.id.toString()) {
+        navigate(`/chat/${assistantId}`)
+      }
+      
+      toast({
+        title: 'Chat deleted',
+        description: 'The chat has been deleted successfully.',
+      })
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: handleApiError(error),
+        variant: 'destructive',
+      })
+    }
   }
 
   const filteredChats = chats.filter(chat =>
@@ -175,7 +206,7 @@ export default function ChatSidebar({ assistantId, assistantName, isOpen, onClos
                       key={chat.id}
                       onClick={() => handleChatSelect(chat)}
                       className={`
-                        p-3 rounded-lg cursor-pointer transition-colors
+                        p-3 rounded-lg cursor-pointer transition-colors group
                         ${chatId === chat.id.toString() 
                           ? 'bg-primary text-primary-foreground' 
                           : 'hover:bg-muted'
@@ -197,6 +228,20 @@ export default function ChatSidebar({ assistantId, assistantName, isOpen, onClos
                             </div>
                           )}
                         </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => handleDeleteChat(chat, e)}
+                          className={`
+                            opacity-0 group-hover:opacity-100 transition-opacity
+                            ${chatId === chat.id.toString() 
+                              ? 'text-primary-foreground hover:bg-primary/80' 
+                              : 'text-muted-foreground hover:text-foreground'
+                            }
+                          `}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </div>
                     </div>
                   ))}

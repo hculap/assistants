@@ -71,6 +71,57 @@ def create_assistant():
         return jsonify({'error': str(e)}), 500
 
 
+@api_bp.route('/assistants/<int:assistant_id>', methods=['PUT'])
+def update_assistant(assistant_id):
+    """Update an existing assistant."""
+    try:
+        assistant = Assistant.query.get_or_404(assistant_id)
+        data = request.get_json()
+        
+        # Validate required fields
+        required_fields = ['name', 'workflow_id']
+        for field in required_fields:
+            if not data.get(field):
+                return jsonify({'error': f'Missing required field: {field}'}), 400
+        
+        # Check if assistant with same name already exists (excluding current assistant)
+        existing = Assistant.query.filter_by(name=data['name']).filter(Assistant.id != assistant_id).first()
+        if existing:
+            return jsonify({'error': 'Assistant with this name already exists'}), 409
+        
+        # Update assistant
+        assistant.name = data['name']
+        assistant.description = data.get('description', '')
+        assistant.icon = data.get('icon')
+        assistant.color = data.get('color')
+        assistant.workflow_id = data['workflow_id']
+        
+        db.session.commit()
+        
+        return jsonify(assistant.to_dict()), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+
+@api_bp.route('/assistants/<int:assistant_id>', methods=['DELETE'])
+def delete_assistant(assistant_id):
+    """Delete an assistant and all its chats."""
+    try:
+        assistant = Assistant.query.get_or_404(assistant_id)
+        
+        # Delete the assistant (cascade will handle chats, messages, and attachments)
+        db.session.delete(assistant)
+        db.session.commit()
+        
+        return jsonify({'message': 'Assistant deleted successfully'}), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+
 # Chats endpoints
 @api_bp.route('/chats', methods=['GET'])
 def get_chats():
@@ -100,6 +151,23 @@ def get_chats():
         })
         
     except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@api_bp.route('/chats/<int:chat_id>', methods=['DELETE'])
+def delete_chat(chat_id):
+    """Delete a chat and all its messages."""
+    try:
+        chat = Chat.query.get_or_404(chat_id)
+        
+        # Delete the chat (cascade will handle messages and attachments)
+        db.session.delete(chat)
+        db.session.commit()
+        
+        return jsonify({'message': 'Chat deleted successfully'}), 200
+        
+    except Exception as e:
+        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
 

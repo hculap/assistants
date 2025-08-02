@@ -134,3 +134,75 @@ def test_send_message_missing_assistant(client):
     assert response.status_code == 400
     data = response.get_json()
     assert 'assistantId is required' in data['error']
+
+
+def test_delete_chat_success(client, sample_chat):
+    """Test deleting a chat successfully."""
+    response = client.delete(f'/api/chats/{sample_chat.id}')
+    assert response.status_code == 200
+    
+    data = response.get_json()
+    assert data['message'] == 'Chat deleted successfully'
+
+
+def test_delete_chat_not_found(client):
+    """Test deleting a non-existent chat."""
+    response = client.delete('/api/chats/999')
+    assert response.status_code == 404
+
+
+def test_update_assistant_success(client, sample_assistant):
+    """Test updating an assistant successfully."""
+    update_data = {
+        'name': 'Updated Assistant',
+        'description': 'Updated description',
+        'icon': '🎯',
+        'color': '#10B981',
+        'workflow_id': 'updated-workflow-123'
+    }
+    
+    response = client.put(
+        f'/api/assistants/{sample_assistant.id}',
+        data=json.dumps(update_data),
+        content_type='application/json'
+    )
+    
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['name'] == 'Updated Assistant'
+    assert data['description'] == 'Updated description'
+    assert data['icon'] == '🎯'
+    assert data['color'] == '#10B981'
+
+
+def test_update_assistant_missing_fields(client, sample_assistant):
+    """Test updating assistant with missing required fields."""
+    update_data = {
+        'description': 'Missing name and workflow_id'
+    }
+    
+    response = client.put(
+        f'/api/assistants/{sample_assistant.id}',
+        data=json.dumps(update_data),
+        content_type='application/json'
+    )
+    
+    assert response.status_code == 400
+    data = response.get_json()
+    assert 'error' in data
+
+
+def test_update_assistant_not_found(client):
+    """Test updating a non-existent assistant."""
+    update_data = {
+        'name': 'Test Assistant',
+        'workflow_id': 'test-workflow'
+    }
+    
+    response = client.put(
+        '/api/assistants/999',
+        data=json.dumps(update_data),
+        content_type='application/json'
+    )
+    
+    assert response.status_code == 404

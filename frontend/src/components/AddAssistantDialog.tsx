@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
+import ColorPicker from '@/components/ui/color-picker'
+import EmojiPicker from '@/components/ui/emoji-picker'
 import type { CreateAssistantData } from '@/types'
 
 interface AddAssistantDialogProps {
@@ -12,17 +14,7 @@ interface AddAssistantDialogProps {
   onSubmit: (data: CreateAssistantData) => void
 }
 
-const ICONS = ['🤖', '🎯', '💡', '🔧', '📊', '🎨', '📝', '🌟', '🚀', '💭']
-const COLORS = [
-  '#3B82F6', // blue
-  '#EF4444', // red
-  '#10B981', // green
-  '#F59E0B', // yellow
-  '#8B5CF6', // purple
-  '#06B6D4', // cyan
-  '#F97316', // orange
-  '#84CC16', // lime
-]
+
 
 export default function AddAssistantDialog({ open, onOpenChange, onSubmit }: AddAssistantDialogProps) {
   const [formData, setFormData] = useState<CreateAssistantData>({
@@ -104,45 +96,18 @@ export default function AddAssistantDialog({ open, onOpenChange, onSubmit }: Add
           </div>
 
           {/* Icon */}
-          <div>
-            <Label>Icon</Label>
-            <div className="grid grid-cols-5 gap-2 mt-2">
-              {ICONS.map((icon) => (
-                <button
-                  key={icon}
-                  type="button"
-                  onClick={() => handleInputChange('icon', icon)}
-                  className={`aspect-square flex items-center justify-center text-xl rounded-md border transition-colors ${
-                    formData.icon === icon
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border hover:bg-accent'
-                  }`}
-                >
-                  {icon}
-                </button>
-              ))}
-            </div>
-          </div>
+          <EmojiPicker
+            value={formData.icon}
+            onChange={(icon) => handleInputChange('icon', icon)}
+            label="Icon"
+          />
 
           {/* Color */}
-          <div>
-            <Label>Color</Label>
-            <div className="grid grid-cols-4 gap-2 mt-2">
-              {COLORS.map((color) => (
-                <button
-                  key={color}
-                  type="button"
-                  onClick={() => handleInputChange('color', color)}
-                  className={`aspect-square rounded-md border-2 transition-all ${
-                    formData.color === color
-                      ? 'border-foreground scale-110'
-                      : 'border-transparent'
-                  }`}
-                  style={{ backgroundColor: color }}
-                />
-              ))}
-            </div>
-          </div>
+          <ColorPicker
+            value={formData.color}
+            onChange={(color) => handleInputChange('color', color)}
+            label="Color"
+          />
 
           {/* Workflow ID */}
           <div>

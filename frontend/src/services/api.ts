@@ -55,6 +55,18 @@ export const assistantApi = {
     const response: AxiosResponse<Assistant> = await api.post('/assistants', data)
     return response.data
   },
+
+  // Update assistant
+  update: async (id: number, data: CreateAssistantData): Promise<Assistant> => {
+    const response: AxiosResponse<Assistant> = await api.put(`/assistants/${id}`, data)
+    return response.data
+  },
+
+  // Delete assistant
+  delete: async (id: number): Promise<{ message: string }> => {
+    const response: AxiosResponse<{ message: string }> = await api.delete(`/assistants/${id}`)
+    return response.data
+  },
 }
 
 // Chat API
@@ -70,6 +82,12 @@ export const chatApi = {
   // Get all chats
   getAll: async (page = 1): Promise<ChatsResponse> => {
     const response: AxiosResponse<ChatsResponse> = await api.get(`/chats?page=${page}`)
+    return response.data
+  },
+
+  // Delete a chat
+  delete: async (chatId: number): Promise<{ message: string }> => {
+    const response: AxiosResponse<{ message: string }> = await api.delete(`/chats/${chatId}`)
     return response.data
   },
 }
