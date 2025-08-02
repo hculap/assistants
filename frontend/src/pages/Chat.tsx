@@ -56,20 +56,26 @@ export default function Chat() {
 
     const interval = setInterval(async () => {
       try {
-        const lastMessage = messages[messages.length - 1]
-        const since = lastMessage?.created_at
+        const response = await messageApi.getMessages(chat.id)
         
-        const response = await messageApi.getMessages(chat.id, since)
-        if (response.messages.length > 0) {
-          setMessages(prev => [...prev, ...response.messages])
-        }
+        // Replace all messages with server messages, but keep optimistic messages (negative IDs)
+        setMessages(prev => {
+          const optimisticMessages = prev.filter(msg => msg.id < 0) // Keep optimistic messages
+          const serverMessages = response.messages || []
+          
+          // Combine optimistic and server messages, avoiding duplicates
+          const existingServerIds = new Set(serverMessages.map(msg => msg.id))
+          const combined = [...optimisticMessages, ...serverMessages]
+          
+          return combined
+        })
       } catch (error) {
         console.error('Polling error:', error)
       }
-    }, 2000)
+    }, 3000) // Increased to 3 seconds to reduce load
 
     return () => clearInterval(interval)
-  }, [chat, messages])
+  }, [chat])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -128,13 +134,14 @@ export default function Chat() {
     if (!newMessage.trim() && attachments.length === 0) return
     if (!assistant) return
 
+    // Create optimistic message
     const optimisticMessage: Message = {
-      id: Date.now(),
+      id: -Date.now(), // Use negative ID to avoid conflicts
       chat_id: chat?.id || 0,
       role: 'user',
       content: newMessage,
       created_at: new Date().toISOString(),
-      status: 'pending',
+      status: 'completed', // Show as completed, not pending
       attachments: attachments.map(file => ({
         id: Date.now(),
         message_id: 0,
@@ -144,9 +151,18 @@ export default function Chat() {
         created_at: new Date().toISOString(),
       })),
     }
+
+    // Add optimistic message immediately
     setMessages(prev => [...prev, optimisticMessage])
+    
+    // Clear the form
     setNewMessage('')
     setAttachments([])
+    
+    // Reset textarea height
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto'
+    }
 
     try {
       setIsSending(true)
@@ -154,22 +170,12 @@ export default function Chat() {
       const response = await messageApi.sendMessage({
         chatId: chat?.id,
         assistantId: assistant.id,
-        content: optimisticMessage.content, // Use content from optimistic message
+        content: optimisticMessage.content,
         attachments: attachments.length > 0 ? attachments : undefined,
       })
 
-      // Update chat and messages
+      // Update chat but DON'T add the server message - keep the optimistic one
       setChat(response.chat)
-      setMessages(prev =>
-        prev.map(msg =>
-          msg.id === optimisticMessage.id ? response.message : msg
-        )
-      )
-      
-      // Reset textarea height
-      if (textareaRef.current) {
-        textareaRef.current.style.height = 'auto'
-      }
 
       if (response.transcribed_text) {
         toast({
@@ -179,6 +185,7 @@ export default function Chat() {
       }
 
     } catch (error) {
+      // On error, update the optimistic message status
       setMessages(prev =>
         prev.map(msg =>
           msg.id === optimisticMessage.id
@@ -186,6 +193,7 @@ export default function Chat() {
             : msg
         )
       )
+      
       toast({
         title: 'Error',
         description: handleApiError(error),

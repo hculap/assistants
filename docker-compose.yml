@@ -30,6 +30,7 @@ services:
       - STORAGE_DIRS=/app/uploads,/app/temp/audio
       - POLL_INTERVAL=${POLL_INTERVAL:-2}
       - FLASK_ENV=development
+      - HOME_ASSISTANT_URL=http://homeassistant.local:8123  # Your VPN Home Assistant
     volumes:
       - ./backend:/app
       - uploads_data:/app/uploads
@@ -46,6 +47,8 @@ services:
       retries: 3
     networks:
       - assistants_network
+    extra_hosts:
+      - "homeassistant.local:100.76.155.1"  # Map VPN IP to hostname
     restart: unless-stopped
 
   web:
@@ -109,6 +112,8 @@ services:
         condition: service_healthy
     networks:
       - assistants_network
+    extra_hosts:
+      - "homeassistant.local:100.76.155.1"  # Map VPN IP to hostname
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5678/healthz"]
